@@ -51,7 +51,7 @@ fn main() -> anyhow::Result<()> {
     let workdir = Path::new("rustup-work");
     let cfg = RustupConfig::from_env().context("Cannot load rustup context")?;
     match cmd {
-        Command::Nightly => promote_nightly(&workdir, cfg),
+        Command::Nightly => promote_nightly(workdir, cfg),
     }
 }
 
@@ -83,10 +83,10 @@ fn promote_nightly(workdir: &Path, cfg: RustupConfig) -> anyhow::Result<()> {
         .upload(&www_dir, &format!("s3://{dev_static_bucket}/rustup/www"))
         .context("Cannot upload www files")?;
 
-    invalidate_cloudfront(&workdir, "E30AO2GXMDY230", &["/rustup/*".to_string()])
+    invalidate_cloudfront(workdir, "E30AO2GXMDY230", &["/rustup/*".to_string()])
         .context("Cannot invalidate nightly Rustup")?;
     // Invalidate dev.rustup.rs
-    invalidate_cloudfront(&workdir, "E3OQOQ34607Z0A", &["/*".to_string()])
+    invalidate_cloudfront(workdir, "E3OQOQ34607Z0A", &["/*".to_string()])
         .context("Cannot invalidate dev.rustup.rs")?;
 
     Ok(())
